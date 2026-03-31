@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Shopping Cart</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Success Message -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${successMessage}">Success message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Shopping Cart</h4>
+            </div>
+            <div class="card-body">
+                <div th:if="${cartItems.empty}" class="text-center py-5">
+                    <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">Your cart is empty</h4>
+                    <p class="text-muted">Add some products to your cart!</p>
+                    <a th:href="@{/products}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Continue Shopping
+                    </a>
+                </div>
+
+                <div th:if="${!cartItems.empty}">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 80px;">Image</th>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th style="width: 150px;">Quantity</th>
+                                    <th style="width: 120px;">Total</th>
+                                    <th style="width: 100px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${cartItems}">
+                                    <td>
+                                        <img th:if="${item.product.image != null and item.product.image != ''}"
+                                             th:src="${item.product.image}"
+                                             th:alt="${item.product.name}"
+                                             class="product-image"
+                                             style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                        <div th:if="${item.product.image == null or item.product.image == ''}"
+                                             class="d-flex align-items-center justify-content-center bg-light rounded"
+                                             style="width: 60px; height: 60px;">
+                                            <i class="fas fa-image text-muted"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong th:text="${item.product.name}">Product Name</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success" 
+                                              th:text="${'$' + #numbers.formatDecimal(item.product.price, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                                    </td>
+                                    <td>
+                                        <form th:action="@{/cart/update}" method="post" class="d-flex align-items-center">
+                                            <input type="hidden" name="productId" th:value="${item.product.id}">
+                                            <input type="number" name="quantity" 
+                                                   th:value="${item.quantity}" 
+                                                   min="1" max="99"
+                                                   class="form-control form-control-sm" 
+                                                   style="width: 70px;"
+                                                   onchange="this.form.submit()">
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <strong class="text-primary" 
+                                                th:text="${'$' + #numbers.formatDecimal(item.getTotalPrice(), 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/cart/remove/{id}(id=${item.product.id})}" 
+                                           class="btn btn-sm btn-danger"
+                                           title="Remove"
+                                           onclick="return confirm('Remove this item from cart?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Cart Summary -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <a th:href="@{/products}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Continue Shopping
+                            </a>
+                            <a th:href="@{/cart/clear}" class="btn btn-outline-danger ms-2"
+                               onclick="return confirm('Clear all items from cart?')">
+                                <i class="fas fa-trash me-1"></i>Clear Cart
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-end">
+                                    <h5>Total Items: <span class="badge bg-primary" th:text="${totalItems}">0</span></h5>
+                                    <h4 class="mt-2">
+                                        Total: <span class="text-success fw-bold" 
+                                                     th:text="${'$' + #numbers.formatDecimal(totalPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                                    </h4>
+                                    <a th:href="@{/checkout}" class="btn btn-success btn-lg mt-2">
+                                        <i class="fas fa-credit-card me-1"></i>Proceed to Checkout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

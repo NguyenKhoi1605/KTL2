@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Create Product</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Create New Product</h4>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/products/create}" th:object="${product}" method="post" enctype="multipart/form-data">
+                    <!-- Product Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">
+                            <i class="fas fa-tag me-1"></i>Product Name
+                            <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="name"
+                               name="name"
+                               th:value="${product.name}"
+                               placeholder="Enter product name"
+                               th:classappend="${nameError != null} ? 'is-invalid' : ''">
+                        <div class="invalid-feedback" th:if="${nameError != null}" th:text="${nameError}">
+                            Name error
+                        </div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="mb-3">
+                        <label for="price" class="form-label">
+                            <i class="fas fa-dollar-sign me-1"></i>Price
+                            <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number"
+                                   class="form-control"
+                                   id="price"
+                                   name="price"
+                                   th:value="${product.price}"
+                                   step="0.01"
+                                   min="1"
+                                   placeholder="0.00"
+                                   th:classappend="${priceError != null} ? 'is-invalid' : ''">
+                            <div class="invalid-feedback" th:if="${priceError != null}" th:text="${priceError}">
+                                Price error
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="mb-3">
+                        <label for="imageFile" class="form-label">
+                            <i class="fas fa-image me-1"></i>Product Image
+                            <span class="text-danger">*</span>
+                        </label>
+                        <input type="file"
+                               class="form-control"
+                               id="imageFile"
+                               name="imageFile"
+                               accept="image/*"
+                               th:classappend="${imageError != null} ? 'is-invalid' : ''">
+                        <div class="invalid-feedback" th:if="${imageError != null}" th:text="${imageError}">
+                            Image error
+                        </div>
+                        <div class="form-text">Accepted formats: JPG, PNG, GIF, WEBP</div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label for="categoryId" class="form-label">
+                            <i class="fas fa-list me-1"></i>Category
+                            <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select"
+                                id="categoryId"
+                                name="categoryId"
+                                th:classappend="${categoryError != null} ? 'is-invalid' : ''">
+                            <option value="">-- Select Category --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name}"
+                                    th:selected="${product.category != null and product.category.id == cat.id}">
+                            </option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${categoryError != null}" th:text="${categoryError}">
+                            Category error
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a th:href="@{/products}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to List
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>Add Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

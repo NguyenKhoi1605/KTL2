@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn *)",
+      "Bash(mkdir *)",
+      "Bash(rm *)",
+      "Bash(sleep *)",
+      "Bash(curl *)",
+      "Bash(pkill *)"
+    ]
+  },
+  "$version": 3
+}
